@@ -150,6 +150,7 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
       appBar: AppBar(
         backgroundColor: _headerAndActiveColor,
         foregroundColor: Colors.white,
+        centerTitle: true,
         elevation: 2,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
