@@ -19,21 +19,63 @@ class SegundaPantalla extends StatefulWidget {
 }
 
 class _SegundaPantallaState extends State<SegundaPantalla> {
-  // Colores indicados en la documentación para esta pantalla.
-  static const Color _headerAndActiveColor = Color.fromRGBO(176, 32, 77, 1);
-  static const Color _gamepadButtonColor = Color.fromRGBO(239, 56, 103, 1);
-  static const Color _sliderInactiveColor = Color.fromRGBO(14, 83, 98, 1);
+  static const Color headerAndActiveColor =
+  Color.fromRGBO(176, 32, 77, 1);
 
-  // Controlador del scroll para detectar cuándo el usuario llega al final del texto.
+  static const Color gamepadButtonColor =
+  Color.fromRGBO(239, 56, 103, 1);
+
+  static const Color sliderInactiveColor =
+  Color.fromRGBO(14, 83, 98, 1);
+
   final ScrollController _scrollController = ScrollController();
 
-  // Texto de términos y condiciones generado en Dart (10 párrafos, ~1000 palabras).
-  late final String _termsText = _generateTermsAndConditionsText();
+  final String _termsText = '''
+Al continuar utilizando esta aplicación, el usuario acepta las condiciones de participación y uso. Es importante leer todas las normas antes de comenzar la partida para conocer el funcionamiento del juego.
 
-  // Indica si se ha alcanzado el final del texto para mostrar el botón superior derecho.
+El acceso a la partida requiere que los datos personales introducidos inicialmente sean correctos. Cada usuario es responsable de comprobar que su nombre, apellidos y edad se han escrito correctamente.
+
+Cada jugador podrá elegir un personaje y configurar el número de rivales antes de iniciar la partida. Estas opciones determinarán las características de la partida y la cantidad de participantes que aparecerán durante el juego.
+
+Queda prohibido alterar el funcionamiento de la aplicación o realizar acciones que perjudiquen la experiencia de otros participantes. Todos los jugadores deben utilizar las opciones disponibles de manera adecuada.
+
+La organización podrá actualizar las reglas del juego y modificar algunos parámetros cuando sea necesario. Estos cambios tendrán como objetivo mejorar el funcionamiento de la aplicación y ofrecer una experiencia de juego más completa.
+
+Los datos introducidos se utilizarán para personalizar la partida y mostrar la información correspondiente. El usuario debe asegurarse de que los datos proporcionados son correctos antes de continuar.
+
+El usuario debe leer las condiciones antes de continuar y comenzar a jugar. Al pulsar el botón para avanzar, se entiende que ha revisado las normas y acepta las condiciones establecidas.
+
+La disponibilidad de personajes y rivales dependerá de la configuración elegida. No será posible seleccionar un personaje que ya haya sido elegido como avatar principal.
+
+Cada participante deberá respetar las reglas de selección de personajes. El número de oponentes no podrá superar la cantidad máxima permitida por la aplicación.
+
+Una vez seleccionados los oponentes, el usuario podrá continuar hacia la siguiente fase del juego. Es importante revisar la selección antes de comenzar, ya que los personajes elegidos formarán parte de la partida.
+
+Durante el juego, el participante deberá tomar decisiones para avanzar por las diferentes filas del tablero. Cada elección puede tener consecuencias y afectar al resultado final de la partida.
+
+Los cristales del tablero pueden ser resistentes o frágiles. El usuario deberá elegir cuidadosamente para evitar perder vidas y conseguir llegar hasta el final del recorrido.
+
+Si el jugador selecciona un cristal frágil, perderá una vida y tendrá que volver a comenzar desde la primera fila. Las vidas disponibles dependerán de la configuración aleatoria realizada al inicio de la partida.
+
+Cuando el jugador pierda todas sus vidas, la partida finalizará automáticamente. En ese caso, se considerará que no ha conseguido completar el recorrido.
+
+Para conseguir la victoria será necesario superar todas las filas del tablero seleccionando correctamente los cristales resistentes. Una vez alcanzada la última fila, se mostrará la pantalla de victoria.
+
+La aplicación puede mostrar mensajes informativos durante la partida para indicar errores, avisos o cambios en el estado del juego. Estos mensajes ayudarán al usuario a comprender lo que está ocurriendo.
+
+Si aparece algún problema durante la partida, se recomienda volver a la pantalla principal y comenzar de nuevo. El usuario debe evitar realizar acciones que puedan interrumpir el funcionamiento normal de la aplicación.
+
+La aplicación se ofrece con fines de entretenimiento. No se garantiza que todas las partidas tengan el mismo resultado, ya que determinados elementos se generan de forma aleatoria.
+
+El usuario se compromete a utilizar la aplicación de forma responsable y a respetar las normas básicas de convivencia y deportividad. No se permite utilizar el juego para realizar acciones que puedan perjudicar a otros usuarios.
+
+La organización podrá modificar estas condiciones cuando sea necesario para mejorar la experiencia de uso. Se recomienda revisar las normas antes de iniciar una nueva partida.
+
+Al continuar, el usuario confirma que ha leído y comprendido estas condiciones y acepta respetar las normas establecidas para participar correctamente en el juego.
+''';
+
   bool _hasReachedBottom = false;
 
-  // Rango de rivales calculado a partir de DataAvatar.rawData (1 personaje para el usuario).
   late int _maxRivals;
   late double _selectedRivals;
 
@@ -41,75 +83,23 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
   void initState() {
     super.initState();
 
-    final int totalCharacters = DataAvatar.rawData.length;
+    int totalCharacters = DataAvatar.rawData.length;
+
     _maxRivals = totalCharacters > 1 ? totalCharacters - 1 : 1;
     _selectedRivals = 1.0;
 
-    _scrollController.addListener(_onScrollChanged);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkIfAtBottom();
-    });
-  }
-
-  /// Genera un texto de 10 párrafos (~1000 palabras) sin depender de paquetes externos.
-  String _generateTermsAndConditionsText() {
-    const List<String> baseSentences = [
-      'Al continuar utilizando esta aplicación el usuario acepta íntegramente las presentes condiciones generales de participación y uso.',
-      'El acceso a la partida y la selección de personajes requieren que los datos personales introducidos inicialmente sean veraces y coherentes.',
-      'Cada jugador elegirá un perfil o personaje de la lista disponible y podrá configurar el número de rivales antes de iniciar la sesión.',
-      'Queda prohibido el uso automatizado, la alteración del estado de la aplicación o cualquier conducta que interfiera en la experiencia del resto de participantes.',
-      'La organización se reserva el derecho de actualizar las reglas del juego, ajustar el equilibrio de los encuentros o modificar parámetros técnicos cuando sea necesario.',
-      'Los datos introducidos en el formulario inicial se emplean exclusivamente para personalizar la partida en curso y mostrar la información correspondiente en pantalla.',
-      'El usuario es responsable de revisar cuidadosamente el contenido de este acuerdo antes de desplazarse hasta el final y activar el botón de avance.',
-      'La disponibilidad de ciertos modos, personajes o rivales puede depender de la configuración elegida y del estado del dispositivo.',
-      'En caso de que surja alguna incidencia durante la partida, se recomienda comprobar la conexión y reiniciar el flujo desde la pantalla principal si fuera preciso.',
-      'La aceptación implícita de estos términos supone el compromiso de respetar las normas básicas de convivencia y deportividad dentro de la aplicación.',
-    ];
-
-    const int targetParagraphs = 10;
-    const int targetWords = 1000;
-    final List<String> paragraphs = <String>[];
-    int totalWords = 0;
-    int sentenceIndex = 0;
-
-    for (int p = 0; p < targetParagraphs; p++) {
-      final int remainingParagraphs = targetParagraphs - p;
-      final int remainingWords = targetWords - totalWords;
-      final int desiredWordsInParagraph =
-      (remainingWords / remainingParagraphs).ceil();
-
-      final List<String> currentParagraphSentences = <String>[];
-      int currentParagraphWords = 0;
-
-      while (currentParagraphWords < desiredWordsInParagraph ||
-          (p == targetParagraphs - 1 && totalWords < targetWords)) {
-        final String sentence = baseSentences[sentenceIndex % baseSentences.length];
-        sentenceIndex++;
-        final int sentenceWordCount = sentence.trim().split(RegExp(r'\s+')).length;
-
-        currentParagraphSentences.add(sentence);
-        currentParagraphWords += sentenceWordCount;
-        totalWords += sentenceWordCount;
-      }
-
-      paragraphs.add(currentParagraphSentences.join(' '));
-    }
-
-    return paragraphs.join('\n\n');
-  }
-
-  void _onScrollChanged() {
-    _checkIfAtBottom();
+    _scrollController.addListener(_checkIfAtBottom);
   }
 
   void _checkIfAtBottom() {
-    if (!_scrollController.hasClients || !mounted) return;
+    if (!_scrollController.hasClients || !mounted) {
+      return;
+    }
 
-    final ScrollPosition position = _scrollController.position;
-    final bool isAtBottom =
-        position.maxScrollExtent <= 0 ||
-            position.pixels >= position.maxScrollExtent - 8.0;
+    final position = _scrollController.position;
+
+    bool isAtBottom = position.maxScrollExtent <= 0 ||
+        position.pixels >= position.maxScrollExtent - 8.0;
 
     if (isAtBottom != _hasReachedBottom) {
       setState(() {
@@ -120,43 +110,32 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
 
   @override
   void dispose() {
-    _scrollController.removeListener(_onScrollChanged);
+    _scrollController.removeListener(_checkIfAtBottom);
     _scrollController.dispose();
     super.dispose();
   }
 
-  /// Navega a TerceraPantalla (en select_avatar.dart) con los datos del usuario
-  /// y la cantidad de rivales seleccionada.
-  void _navigateToThirdScreen() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => TerceraPantalla(
-          firstName: widget.firstName,
-          lastName: widget.lastName,
-          age: widget.age,
-          rivalsCount: _selectedRivals.round(),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final int rivalsInt = _selectedRivals.round();
+    int rivalsInt = _selectedRivals.round();
 
     return Scaffold(
       backgroundColor: Colors.grey[300],
+
       appBar: AppBar(
-        backgroundColor: _headerAndActiveColor,
+        backgroundColor: headerAndActiveColor,
         foregroundColor: Colors.white,
         centerTitle: true,
         elevation: 2,
+
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           tooltip: 'Volver',
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
         ),
+
         title: const Text(
           'Terminos y condiciones',
           style: TextStyle(
@@ -165,19 +144,37 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
             fontWeight: FontWeight.w500,
           ),
         ),
+
         actions: [
-          // El botón aparece solo cuando el usuario ha llegado al final del texto.
           if (_hasReachedBottom)
             Padding(
               padding: const EdgeInsets.only(right: 10),
               child: Material(
-                color: _gamepadButtonColor,
+                color: gamepadButtonColor,
                 borderRadius: BorderRadius.circular(20),
+
                 child: InkWell(
                   borderRadius: BorderRadius.circular(20),
-                  onTap: _navigateToThirdScreen,
+
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => TerceraPantalla(
+                          firstName: widget.firstName,
+                          lastName: widget.lastName,
+                          age: widget.age,
+                          rivalsCount: _selectedRivals.round(),
+                        ),
+                      ),
+                    );
+                  },
+
                   child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     child: Icon(
                       Icons.gamepad,
                       color: Colors.black87,
@@ -189,14 +186,15 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
             ),
         ],
       ),
+
       body: SafeArea(
         child: Column(
           children: [
-            // Área desplazable con los 10 párrafos de términos y condiciones.
             Expanded(
               child: SingleChildScrollView(
                 controller: _scrollController,
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -208,14 +206,16 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
                         height: 1.45,
                       ),
                     ),
+
                     const SizedBox(height: 16),
+
                     Text(
                       _hasReachedBottom
                           ? 'Texto leído al completo. Ya puedes pulsar el botón de mando arriba a la derecha.'
                           : 'Desplázate hasta el final del texto para mostrar el botón.',
                       style: TextStyle(
                         color: _hasReachedBottom
-                            ? _headerAndActiveColor
+                            ? headerAndActiveColor
                             : Colors.black54,
                         fontSize: 12,
                         fontStyle: FontStyle.italic,
@@ -229,10 +229,10 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
               ),
             ),
 
-            // Slider inferior para seleccionar el número de rivales.
             Container(
               color: Colors.grey[300],
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -247,16 +247,18 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+
                       Text(
                         '$rivalsInt / $_maxRivals',
                         style: const TextStyle(
-                          color: _headerAndActiveColor,
+                          color: headerAndActiveColor,
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ],
                   ),
+
                   Row(
                     children: [
                       const Icon(
@@ -264,18 +266,23 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
                         color: Colors.black87,
                         size: 28,
                       ),
+
                       const SizedBox(width: 8),
+
                       Expanded(
                         child: Slider(
                           value: _selectedRivals,
                           min: 1,
                           max: _maxRivals.toDouble(),
-                          divisions: _maxRivals > 1 ? _maxRivals - 1 : 1,
+                          divisions: _maxRivals > 1
+                              ? _maxRivals - 1
+                              : 1,
                           label: '$rivalsInt',
-                          activeColor: _headerAndActiveColor,
-                          inactiveColor: _sliderInactiveColor,
-                          thumbColor: _headerAndActiveColor,
-                          onChanged: (double newValue) {
+                          activeColor: headerAndActiveColor,
+                          inactiveColor: sliderInactiveColor,
+                          thumbColor: headerAndActiveColor,
+
+                          onChanged: (newValue) {
                             setState(() {
                               _selectedRivals = newValue;
                             });
