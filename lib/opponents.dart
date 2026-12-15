@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'data/data_avatar.dart';
 import 'glass_tile_game.dart';
@@ -24,6 +23,8 @@ class CuartaPantalla extends StatefulWidget {
 }
 
 class _CuartaPantallaState extends State<CuartaPantalla> {
+
+  // Colores utilizados para distinguir los oponentes seleccionados.
   static const Color headerColor =
   Color.fromRGBO(176, 32, 77, 1);
 
@@ -33,10 +34,12 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
   static const Color selectedColor =
   Color.fromRGBO(176, 32, 77, 1);
 
+  // Lista donde se guardan los oponentes elegidos.
   List<Map<String, dynamic>> selectedOpponents = [];
 
   @override
   Widget build(BuildContext context) {
+
     // Mostrar todos los personajes menos el avatar elegido.
     final opponents = DataAvatar.rawData.where((avatar) {
       return avatar['id'] != widget.selectedAvatar['id'];
@@ -52,6 +55,8 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
         title: const Text('Seleccionar oponentes'),
 
         actions: [
+
+          // Muestra cuántos oponentes se han seleccionado.
           Padding(
             padding: const EdgeInsets.only(right: 15),
             child: Center(
@@ -74,6 +79,7 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
               child: SizedBox(
                 height: 300,
 
+                // Lista horizontal con todos los personajes disponibles.
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -83,6 +89,7 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
                     final opponent = opponents[index];
                     final id = opponent['id'] as int;
 
+                    // Comprueba si el personaje ya está seleccionado.
                     bool isSelected = selectedOpponents.any(
                           (element) => element['id'] == id,
                     );
@@ -91,15 +98,20 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
                       padding: const EdgeInsets.only(right: 5),
 
                       child: GestureDetector(
+
                         // Seleccionar con un toque.
                         onTap: () {
                           if (!isSelected) {
+
+                            // Comprueba que no se supere el máximo de oponentes.
                             if (selectedOpponents.length <
                                 widget.rivalsCount) {
                               setState(() {
                                 selectedOpponents.add(opponent);
                               });
                             } else {
+
+                              // Muestra un aviso si ya se alcanzó el límite.
                               ScaffoldMessenger.of(context)
                                   .hideCurrentSnackBar();
 
@@ -129,6 +141,7 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
                           width: 300,
                           height: 300,
 
+                          // Cambia el color del personaje según su selección.
                           decoration: BoxDecoration(
                             color: isSelected
                                 ? selectedColor
@@ -138,6 +151,7 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
 
                           child: Stack(
                             children: [
+
                               // Nombre del personaje.
                               Positioned(
                                 top: 10,
@@ -180,6 +194,7 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
                                   height: 160,
                                   fit: BoxFit.contain,
 
+                                  // Muestra un icono si no se encuentra la imagen.
                                   errorBuilder: (context, error, stackTrace) {
                                     return const SizedBox(
                                       width: 160,
@@ -194,7 +209,7 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
                                 ),
                               ),
 
-                              // Profesión y edad.
+                              // Profesión y edad del personaje.
                               Positioned(
                                 right: 10,
                                 bottom: 10,
@@ -245,6 +260,8 @@ class _CuartaPantallaState extends State<CuartaPantalla> {
 
                 child: ElevatedButton(
                   onPressed: () {
+
+                    // Pasa el avatar y los oponentes seleccionados a la pantalla del juego.
                     Navigator.push(
                       context,
                       MaterialPageRoute(

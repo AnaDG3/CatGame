@@ -19,6 +19,7 @@ class SegundaPantalla extends StatefulWidget {
 }
 
 class _SegundaPantallaState extends State<SegundaPantalla> {
+  // Colores utilizados en los elementos principales de la pantalla.
   static const Color headerAndActiveColor =
   Color.fromRGBO(176, 32, 77, 1);
 
@@ -28,8 +29,10 @@ class _SegundaPantallaState extends State<SegundaPantalla> {
   static const Color sliderInactiveColor =
   Color.fromRGBO(14, 83, 98, 1);
 
+  // Controlador para comprobar cuánto ha avanzado el usuario en el texto.
   final ScrollController _scrollController = ScrollController();
 
+  // Texto de los términos y condiciones que debe leer el usuario.
   final String _termsText = '''
 Al continuar utilizando esta aplicación, el usuario acepta las condiciones de participación y uso. Es importante leer todas las normas antes de comenzar la partida para conocer el funcionamiento del juego.
 
@@ -74,8 +77,10 @@ La organización podrá modificar estas condiciones cuando sea necesario para me
 Al continuar, el usuario confirma que ha leído y comprendido estas condiciones y acepta respetar las normas establecidas para participar correctamente en el juego.
 ''';
 
+  // Indica si el usuario ha llegado al final de los términos.
   bool _hasReachedBottom = false;
 
+  // Número máximo de rivales y número seleccionado.
   late int _maxRivals;
   late double _selectedRivals;
 
@@ -83,14 +88,17 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
   void initState() {
     super.initState();
 
+    // Calcula los rivales disponibles, sin contar el avatar principal.
     int totalCharacters = DataAvatar.rawData.length;
 
     _maxRivals = totalCharacters > 1 ? totalCharacters - 1 : 1;
     _selectedRivals = 1.0;
 
+    // Escucha los cambios en el desplazamiento del texto.
     _scrollController.addListener(_checkIfAtBottom);
   }
 
+  // Comprueba si el usuario ha llegado al final del texto.
   void _checkIfAtBottom() {
     if (!_scrollController.hasClients || !mounted) {
       return;
@@ -101,6 +109,7 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
     bool isAtBottom = position.maxScrollExtent <= 0 ||
         position.pixels >= position.maxScrollExtent - 8.0;
 
+    // Actualiza el estado cuando cambia la posición de lectura.
     if (isAtBottom != _hasReachedBottom) {
       setState(() {
         _hasReachedBottom = isAtBottom;
@@ -108,6 +117,7 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
     }
   }
 
+  // Libera el controlador al cerrar la pantalla.
   @override
   void dispose() {
     _scrollController.removeListener(_checkIfAtBottom);
@@ -117,6 +127,8 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
 
   @override
   Widget build(BuildContext context) {
+
+    // Convierte el número seleccionado a un entero.
     int rivalsInt = _selectedRivals.round();
 
     return Scaffold(
@@ -146,6 +158,8 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
         ),
 
         actions: [
+
+          // El botón para continuar solo aparece al llegar al final del texto.
           if (_hasReachedBottom)
             Padding(
               padding: const EdgeInsets.only(right: 10),
@@ -157,6 +171,8 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
                   borderRadius: BorderRadius.circular(20),
 
                   onTap: () {
+
+                    // Navega a la pantalla de selección de avatar.
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -190,6 +206,8 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
       body: SafeArea(
         child: Column(
           children: [
+
+            // Zona desplazable donde se muestran los términos y condiciones.
             Expanded(
               child: SingleChildScrollView(
                 controller: _scrollController,
@@ -209,6 +227,7 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
 
                     const SizedBox(height: 16),
 
+                    // Muestra un mensaje diferente según se haya llegado al final.
                     Text(
                       _hasReachedBottom
                           ? 'Texto leído al completo. Ya puedes pulsar el botón de mando arriba a la derecha.'
@@ -229,6 +248,7 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
               ),
             ),
 
+            // Zona inferior para seleccionar el número de rivales.
             Container(
               color: Colors.grey[300],
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
@@ -248,6 +268,7 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
                         ),
                       ),
 
+                      // Muestra el número de rivales seleccionados y el máximo.
                       Text(
                         '$rivalsInt / $_maxRivals',
                         style: const TextStyle(
@@ -269,6 +290,7 @@ Al continuar, el usuario confirma que ha leído y comprendido estas condiciones 
 
                       const SizedBox(width: 8),
 
+                      // Permite elegir la cantidad de rivales.
                       Expanded(
                         child: Slider(
                           value: _selectedRivals,

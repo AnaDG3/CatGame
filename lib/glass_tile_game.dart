@@ -17,6 +17,8 @@ class QuintaPantalla extends StatefulWidget {
 }
 
 class _QuintaPantallaState extends State<QuintaPantalla> {
+
+  // Colores y número de filas del tablero.
   static const Color headerColor =
   Color.fromRGBO(176, 32, 77, 1);
 
@@ -44,6 +46,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
   void initState() {
     super.initState();
 
+    // Genera aleatoriamente qué cristal es frágil en cada fila.
     final random = Random();
 
     fragileOnLeft = List.generate(
@@ -51,6 +54,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
           (index) => random.nextBool(),
     );
 
+    // Las vidas se generan aleatoriamente según el número de oponentes.
     int totalOpponents = widget.selectedOpponents.length;
 
     int maximumLives = totalOpponents > 0 ? totalOpponents : 1;
@@ -74,7 +78,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
         children: [
           const SizedBox(height: 8),
 
-          // Leyenda de los colores.
+          // Leyenda de los colores del tablero.
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -122,7 +126,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
 
           const SizedBox(height: 8),
 
-          // Tablero del juego.
+          // Tablero del juego con sus ocho filas.
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 5),
@@ -135,24 +139,25 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+
                       // Cristal izquierdo.
                       GestureDetector(
                         onTap: () {
                           String tileKey = '$index-0';
 
+                          // Solo permite seleccionar cristales de la fila actual.
                           if (gameOver || index != currentRow) {
                             return;
                           }
 
+                          // Comprueba si el cristal ya está roto.
                           if (brokenTiles.contains(tileKey)) {
                             ScaffoldMessenger.of(context)
                                 .hideCurrentSnackBar();
 
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text(
-                                  'Este cristal ya está roto.',
-                                ),
+                                content: Text('Este cristal ya está roto.',),
                                 duration: Duration(seconds: 1),
                               ),
                             );
@@ -167,11 +172,13 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
                               lives--;
                               currentRow = 0;
 
+                              // Comprueba si el jugador se ha quedado sin vidas.
                               if (lives <= 0) {
                                 gameOver = true;
                               }
                             });
 
+                            // Muestra un mensaje según el resultado.
                             if (gameOver) {
                               ScaffoldMessenger.of(context)
                                   .hideCurrentSnackBar();
@@ -179,7 +186,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
-                                    '¡Looser! Has perdido la partida.',
+                                    '¡Has perdido la partida!',
                                   ),
                                   duration: Duration(seconds: 3),
                                 ),
@@ -198,8 +205,11 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
                               );
                             }
                           } else {
-                            // El cristal es resistente.
+
+                            // El cristal es resistente y permite avanzar.
                             if (index == numberOfRows - 1) {
+
+                              // Si es la última fila, el jugador gana la partida.
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
@@ -218,11 +228,13 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
                           width: 106,
                           height: 40,
 
+                          // Cambia el color del cristal si se ha roto.
                           decoration: BoxDecoration(
                             color: brokenTiles.contains('$index-0')
                                 ? fragileColor
                                 : normalColor,
 
+                            // Marca con un borde rojo la fila actual.
                             border: Border.all(
                               color: index == currentRow && !gameOver
                                   ? Colors.red
@@ -262,7 +274,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
                             return;
                           }
 
-                          // Comprobar si el cristal derecho es frágil.
+                          // Comprueba si el cristal derecho es frágil.
                           if (!fragileOnLeft[index]) {
                             setState(() {
                               brokenTiles.add(tileKey);
@@ -281,7 +293,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text(
-                                    '¡Looser! Has perdido la partida.',
+                                    '¡Has perdido la partida!',
                                   ),
                                   duration: Duration(seconds: 3),
                                 ),
@@ -300,8 +312,11 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
                               );
                             }
                           } else {
-                            // El cristal es resistente.
+
+                            // El cristal es resistente y permite avanzar.
                             if (index == numberOfRows - 1) {
+
+                              // Si es la última fila, el jugador gana la partida.
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
@@ -343,7 +358,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
             ),
           ),
 
-          // Información del jugador.
+          // Información del jugador y vidas restantes.
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 20,
@@ -363,6 +378,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
 
                 const SizedBox(width: 12),
 
+                // Muestra el avatar elegido al principio.
                 Image.asset(
                   'assets/avatars/avatar_${widget.selectedAvatar['id']}.png',
                   width: 40,
@@ -379,6 +395,7 @@ class _QuintaPantallaState extends State<QuintaPantalla> {
 
                 const SizedBox(width: 12),
 
+                // Cambia el texto cuando el jugador pierde.
                 if (gameOver)
                   const Text(
                     'Looser',

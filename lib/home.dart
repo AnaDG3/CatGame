@@ -9,16 +9,21 @@ class PrimeraPantalla extends StatefulWidget {
 }
 
 class _PrimeraPantallaForm extends State<PrimeraPantalla> {
+
+  // Clave para controlar y validar el formulario.
   final _formKey = GlobalKey<FormState>();
 
+  // Controladores para recoger los datos introducidos por el usuario.
   final TextEditingController _firstNameCtrl = TextEditingController();
   final TextEditingController _lastNameCtrl = TextEditingController();
   final TextEditingController _ageCtrl = TextEditingController();
 
+  // Indican qué campo está seleccionado para cambiar su apariencia.
   bool firstNameFocus = false;
   bool lastNameFocus = false;
   bool ageFocus = false;
 
+  // Liberamos los controladores cuando se cierra la pantalla.
   @override
   void dispose() {
     _firstNameCtrl.dispose();
@@ -38,6 +43,8 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+
+                // Logo de la aplicación.
                 SizedBox(
                   width: 250,
                   child: Image.asset(
@@ -52,6 +59,7 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
 
                   child: Form(
                     key: _formKey,
+                    // Valida los campos mientras el usuario escribe.
                     autovalidateMode: AutovalidateMode.onUserInteraction,
 
                     child: Column(
@@ -59,11 +67,13 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
 
                       children: [
-                        // First Name
+
+                        // Campo para introducir el nombre.
                         TextFormField(
                           controller: _firstNameCtrl,
                           keyboardType: TextInputType.name,
 
+                          // Actualiza el campo seleccionado.
                           onTap: () {
                             setState(() {
                               firstNameFocus = true;
@@ -72,6 +82,7 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
                             });
                           },
 
+                          // Cambia el aspecto del campo según esté seleccionado.
                           decoration: InputDecoration(
                             labelText: 'First Name',
                             floatingLabelBehavior: firstNameFocus
@@ -86,6 +97,7 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
                             ),
                           ),
 
+                          // Comprueba que el nombre tenga entre 3 y 10 caracteres.
                           validator: (value) {
                             String? result = null;
 
@@ -101,7 +113,7 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
 
                         const SizedBox(height: 10),
 
-                        // Last Name
+                        // Campo para introducir los apellidos.
                         TextFormField(
                           controller: _lastNameCtrl,
                           keyboardType: TextInputType.name,
@@ -128,6 +140,7 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
                             ),
                           ),
 
+                          // Comprueba que los apellidos tengan entre 3 y 10 caracteres.
                           validator: (value) {
                             String? result = null;
 
@@ -143,7 +156,7 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
 
                         const SizedBox(height: 10),
 
-                        // Age
+                        // Campo para introducir la edad.
                         TextFormField(
                           controller: _ageCtrl,
                           keyboardType: TextInputType.number,
@@ -170,6 +183,7 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
                             ),
                           ),
 
+                          // Comprueba que la edad sea un número entre 18 y 100.
                           validator: (value) {
                             String? result = null;
 
@@ -185,12 +199,15 @@ class _PrimeraPantallaForm extends State<PrimeraPantalla> {
 
                         const SizedBox(height: 20),
 
-                        // Botón Go
+                        // Botón para validar el formulario y continuar.
                         Center(
                           child: ElevatedButton.icon(
                             onPressed: () {
+
+                              // Oculta el teclado al pulsar el botón.
                               FocusScope.of(context).unfocus();
 
+                              // Si todos los campos son válidos, pasa a la siguiente pantalla.
                               if (_formKey.currentState!.validate()) {
                                 Navigator.push(
                                   context,
